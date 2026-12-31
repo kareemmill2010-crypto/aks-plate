@@ -81,3 +81,5 @@ h2{font-size:21px;font-weight:700;margin:26px 0 10px}
 .acc{display:grid;grid-template-columns:1fr auto;gap:8px 14px;margin:14px 0;font-size:16px}.acc dt{color:var(--ink)}.acc dd{margin:0;font-weight:700;color:var(--ink);text-align:right}
 .card p+p{margin-top:12px}
 .item.gap{background:none;border:2px dashed var(--line,#cfdcd3)}.item.gap p{font-size:15px;color:var(--mut);margin:8px 0 0}.item.gap .hd{grid-template-columns:50px 1fr auto auto}.item.gap .hd .ic{margin-left:2px;color:var(--mut)}
+.tip{font-size:15px;line-height:1.35;color:var(--ink);background:var(--tile);border-radius:16px;padding:12px 14px;margin-top:12px}
+.card .fld input{background:var(--sheet)}.card .btn+p{margin-top:12px}

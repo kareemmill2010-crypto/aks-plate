@@ -2,7 +2,8 @@
 
 A calorie log that runs in Safari and lives on the Home Screen. Take a photo of your food and the phone itself works out what it is and roughly how many calories it has.
 
-- The food scanner runs on the phone. Photos never leave it, there is no account, no key and no cost per scan.
+- The food scanner runs on the phone: no account, no key and no cost per scan, and its photos never leave the phone.
+- Optional: a large vision model at Groq reads the photo instead, when the owner has typed their own Groq key into Settings. The key is kept only in the phone's storage. While it is on, food photos are sent to Groq.
 - After the scanner is downloaded once (about 117 MB, on Wi-Fi), everything except looking up a barcode works with no signal.
 - The log is stored on the phone only. Settings has a backup file you can save and load.
 

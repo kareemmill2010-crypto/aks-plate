@@ -9,7 +9,7 @@ const keyDate = k => { const [y, m, d] = k.split('-').map(Number); return new Da
 const shift = (k, n) => { const d = keyDate(k); d.setDate(d.getDate() + n); return dayKey(d); };
 const timeOf = t => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 const ART = { rice: 'rice', noodles: 'noodles', bread: 'bread', meat: 'meat', seafood: 'seafood', egg: 'egg', veg: 'veg', soup: 'soup', snack: 'snack', fastfood: 'fast', pasta: 'pasta', breakfast: 'egg', dairy: 'sauce', dessert: 'dessert', fruit: 'fruit', drink: 'drink', sauce: 'sauce', pack: 'snack', rest: 'rest' };
-const art = c => c?.n && /pizza/i.test(c.n) ? 'art/c_pizza.webp' : `art/c_${ART[c?.cat || c] || 'rice'}.webp`;
+const SWEET = /^(chewing gum|mints|gummies|candy|lollipop|marshmallows|m&m's|chocolate|dark chocolate|snickers|kitkat|twix)$/i, art = c => c?.n && /pizza/i.test(c.n) ? 'art/c_pizza.webp' : c?.n && SWEET.test(c.n) ? 'art/c_sweet.webp' : `art/c_${ART[c?.cat || c] || 'rice'}.webp`;
 
 /* ---------- storage ---------- */
 let db;
@@ -18,8 +18,8 @@ const tx = (st, mode, fn) => new Promise((res, rej) => { const t = db.transactio
 const all = st => tx(st, 'readonly', s => s.getAll()), put = (st, v, k) => tx(st, 'readwrite', s => k === undefined ? s.put(v) : s.put(v, k)), del = (st, k) => tx(st, 'readwrite', s => s.delete(k)), kv = k => tx('kv', 'readonly', s => s.get(k));
 
 /* ---------- foods ---------- */
-let F = [], BY = {}, OWN = [], MEALS = [], MEM = [], USE = {};
-function readFoods(a) { F = a.map((r, i) => ({ i, id: r[0], n: r[0], cat: r[1], u: r[2], g: r[3], c: r[4], k: r[5], p: r[6], cb: r[7], f: r[8], q: r[9], x: r[10], al: r[11], ing: r[12] })); F.forEach(f => BY[f.id] = f); }
+let PACK = new Set(), NONE = [], F = [], BY = {}, OWN = [], MEALS = [], MEM = [], USE = {};
+function readFoods(a) { F = a.map((r, i) => ({ i, id: r[0], n: r[0], cat: r[1], u: r[2], g: r[3], c: r[4], k: r[5], p: r[6], cb: r[7], f: r[8], q: r[9], x: r[10], al: r[11], ing: r[12], w: r[13] })); PACK = new Set(F.filter(f => f.w === 0 && f.cat !== 'sauce').map(f => f.id)); F.forEach(f => BY[f.id] = f); }
 const addOwn = o => { OWN = OWN.filter(x => x.id !== o.id); OWN.push(o); BY[o.id] = o; };
 const Q = { 1: { t: 'Sweetness', o: [['None', 0], ['Less', .5], ['Usual', 1], ['Extra', 1.4]] }, 2: { t: 'Oil', o: [['Light', .5], ['Usual', 1], ['Oily', 1.6]] }, 3: { t: 'Soup', o: [['Left it', .3], ['Some', .65], ['Drank it', 1]] } };
 // what one item comes to: per-100 g values, corrected for the sugar, oil or soup answer
@@ -72,22 +72,22 @@ async function scan(canvas, onFirst) {
   F.forEach((f, i) => { const u = USE[f.id]; if (u) sc[i] += Math.min(.006, .002 * Math.log2(1 + u.n)); });
   const p = probs(sc), ord = [...p.keys()].sort((a, b) => p[b] - p[a]); const foods = ord.filter(i => i < F.length);
   let known = null; for (const m of MEM) { const c = cos(A.e, m.e); if (c > .88 && (!known || c > known.c) && m.ids.every(id => BY[id])) known = { c, ...m }; }
-  const notFood = ord[0] >= F.length && p[ord[0]] > .5;
+  const none = p.slice(F.length).reduce((a, b) => a + b, 0), nb = F.length + p.slice(F.length).reduce((b, v, i, a) => v > a[b] ? i : b, 0), what = NONE[nb - F.length], wrapper = nb - F.length === 0 && none > .3 && none <= .97, notFood = none > .5 && !wrapper, unsure = !notFood && p[foods[0]] / (1 - none + 1e-9) < .16;
   const g = A.g.map((v, i) => (v + B.g[i]) / 2);
-  const out = { emb: A.e, top: foods.slice(0, 7).map(i => F[i].id), conf: p[foods[0]], margin: p[foods[0]] + p[foods[1]] + p[foods[2]], known, notFood, photo: { g: Math.exp(g[0]), k: Math.exp(g[1]) }, also: [] };
+  const out = { emb: A.e, top: notFood && p[foods[0]] < .05 ? [] : foods.slice(0, 7).map(i => F[i].id), conf: p[foods[0]], margin: p[foods[0]] + p[foods[1]] + p[foods[2]], known, notFood, wrapper, unsure, what: (notFood || wrapper) && p[nb] > .35 ? what : '', photo: { g: Math.exp(g[0]), k: Math.exp(g[1]) }, also: [] };
   if (known) { out.top = [...new Set([...known.ids, ...out.top])].slice(0, 8); out.conf = .95; }
-  onFirst(out);
+  onFirst(out); if (out.notFood && !known) return out;
   const seen = new Set([out.top[0]]); // look closer at four corners for other foods
   for (const [qx, qy] of [[.12, .12], [.88, .12], [.12, .88], [.88, .88]]) {
     const cs = s * .45, r = await work('embed', crop(canvas, x + (s - cs) * qx, y + (s - cs) * qy, cs)), q = probs(r.s); let b = 0; for (let i = 0; i < q.length; i++) if (q[i] > q[b]) b = i;
-    if (b < F.length && q[b] > .4 && !seen.has(F[b].id)) { seen.add(F[b].id); out.also.push({ id: F[b].id, x: (qx * (s - cs) + cs / 2) / s, y: (qy * (s - cs) + cs / 2) / s }); }
+    if (b < F.length && trust(F[b]) && q[b] > .4 && !seen.has(F[b].id)) { seen.add(F[b].id); out.also.push({ id: F[b].id, x: (qx * (s - cs) + cs / 2) / s, y: (qy * (s - cs) + cs / 2) / s }); }
   }
   return out;
 }
 // Amounts: mix what the photo suggests (calories, and grams times this food's calories per gram) with a usual serving.
 // The whole plate shares the photo's total, so adding a second food splits it instead of piling on top.
 // Foods set by hand keep their amount. The photo part never saw drinks, spreads or big bowls of soup, so it counts less there.
-const trust = f => f.cat === 'drink' || f.cat === 'sauce' ? 0 : f.u === 'bowl' && f.g >= 300 ? .5 : 1;
+const trust = f => f.w ?? 0;
 function fit(st) {
   st.items = st.items.filter(i => i.id !== 'rest'); fitAmounts(st); const ph = st.scan?.photo, I = st.items;
   // Photo shows clearly more than the named foods add up to: keep the gap as its own line until AK names it.
@@ -102,6 +102,49 @@ function fitAmounts(st) {
   const mine = A.every(i => usualG(i.id)), t = A.reduce((a, i, n) => a + trust(BY[i.id]) * kc[n], 0) / U * (mine ? .5 : 1), rest = Math.max(.25, 1 - sum(st.items.filter(i => i.hand && trust(BY[i.id] || {}))).k / ph.k);
   const want = Math.exp(TUNE.k * Math.log(ph.k * rest) + TUNE.g * Math.log(ph.g * rest * U / W) + TUNE.u * Math.log(U)), x = clamp((want / U) ** t, TUNE.lo, TUNE.hi);
   A.forEach((i, n) => { const f = BY[i.id], w = use[n] * x; i.g = f.c > 1 && f.g < 90 ? Math.max(1, Math.round(w / f.g)) * f.g : Math.max(1, Math.round(w / 5) * 5 || Math.round(w)); i.g = Math.round(i.g); i.seen = x; });
+}
+
+/* ---------- the big AI (optional) ---------- */
+// A large vision model at Groq reads the photo when AK has put their own key in Settings. The key lives only in this phone's
+// storage: never in this code, the address or a backup file. Calories still come from the food list whenever a food is on it.
+const AIURL = 'https://api.groq.com/openai/v1/'; let AIKEY = '', AIMODEL = 'qwen/qwen3.8-27b';
+class AIError extends Error { constructor(why) { super(why); this.why = why; } }
+async function aiCall(path, body, ms = 25000, key = AIKEY) {
+  let r; try { r = await fetch(AIURL + path, { method: body ? 'POST' : 'GET', headers: { Authorization: 'Bearer ' + key, ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout ? AbortSignal.timeout(ms) : undefined, credentials: 'omit', referrerPolicy: 'no-referrer' }); } catch { throw new AIError('net'); }
+  if (r.ok) return r.json(); const j = await r.json().catch(() => ({})), c = j.error?.code || '';
+  throw new AIError(r.status === 401 || r.status === 403 ? 'key' : r.status === 429 ? 'limit' : r.status === 404 || /model/.test(c) ? 'model' : 'busy');
+}
+const AIWHY = { net: 'I couldn’t reach the big AI, so the scanner on your phone read this one.', key: 'The big AI didn’t accept your key. Check it in Settings. The scanner on your phone read this one.', limit: 'You’ve used up the big AI’s free photos for now, so the scanner on your phone read this one.', model: 'The big AI has changed. The scanner on your phone read this one.', busy: 'The big AI had a problem, so the scanner on your phone read this one.' };
+const aiPrompt = () => `You look at one photo for a personal food log and answer with JSON only.
+Say what is really there, even when it is not a meal. Read any brand or text on packets. Never force it to be food.
+JSON shape: {"what": "2 to 6 plain words for what the photo shows", "kind": "food" | "wrapper" | "not_food", "foods": [{"name": string, "count": number, "unit": string, "grams": number, "kcal_per_100g": number, "protein_per_100g": number, "carbs_per_100g": number, "fat_per_100g": number, "sure": number from 0 to 1}], "maybe": [up to 5 other names it could be]}
+Rules:
+- "wrapper" means only an empty or used packet, wrapper, can, cup or plate is left. Still fill "foods" with what was in it, one usual serving.
+- "not_food": leave "foods" empty.
+- List each different food on the plate once, biggest first, at most 8. Include visible sauces and fried egg.
+- "grams" is your best estimate of the edible amount in the photo. Use plates, cutlery, hands and packets for scale. One stick of gum is 3 g, a sweet 5 g. For a sealed packet use one packet or its printed weight. For a drink use ml.
+- Be careful with small things: do not turn them into a meal.
+- If a name in this list fits, copy it exactly. If none fits, use your own short name.
+LIST: ${F.map(f => f.n).join('; ')}`;
+const num = (x, a, b, d) => { x = +x; return Number.isFinite(x) ? clamp(x, a, b) : d; };
+async function aiPick() { const j = await aiCall('models', null, 12000), ids = (j.data || []).filter(m => m.active !== false).map(m => m.id); return [/^qwen\/.*3\.8/i, /qwen.*(vl|omni|[3-9]\.\d+-\d+b)/i, /(vl|vision|scout|maverick|muse|gemma)/i].map(q => ids.find(i => q.test(i))).find(Boolean); }
+async function aiLook(canvas) {
+  const m = Math.min(1, 1024 / Math.max(canvas.width, canvas.height)), t = document.createElement('canvas'); t.width = Math.round(canvas.width * m); t.height = Math.round(canvas.height * m); const g = t.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(canvas, 0, 0, t.width, t.height);
+  const ask = model => aiCall('chat/completions', { model, temperature: .1, max_completion_tokens: 1200, reasoning_effort: 'none', response_format: { type: 'json_object' }, messages: [{ role: 'system', content: aiPrompt() }, { role: 'user', content: [{ type: 'text', text: 'What is in this photo? JSON only.' }, { type: 'image_url', image_url: { url: t.toDataURL('image/jpeg', .82) } }] }] });
+  let r; try { r = await ask(AIMODEL); } catch (e) { if (e.why !== 'model') throw e; const n = await aiPick(); if (!n || n === AIMODEL) throw e; r = await ask(n); AIMODEL = n; put('kv', n, 'aimodel'); }
+  let j; try { j = JSON.parse(String(r.choices[0].message.content).replace(/^[^{]*/, '').replace(/[^}]*$/, '')); } catch { throw new AIError('busy'); }
+  return aiRead(j);
+}
+const same = n => { const k = String(n || '').trim().toLowerCase(); return k && (F.find(f => f.n.toLowerCase() === k) || OWN.find(f => f.n.toLowerCase() === k)); };
+function aiRead(j) { // answer → the same shape the phone's scanner gives, with every value checked
+  const txt = (x, n) => String(x ?? '').replace(/\s+/g, ' ').trim().slice(0, n), kind = ['food', 'wrapper', 'not_food'].includes(j.kind) ? j.kind : 'food', items = [], extra = []; let sure = 1;
+  for (const a of (Array.isArray(j.foods) ? j.foods : []).slice(0, 8)) {
+    const name = txt(a?.name, 48); if (!name) continue; let f = same(name); const g = num(a.grams, 1, 3000, f ? f.g * f.c : 100);
+    if (!f) { const k = num(a.kcal_per_100g, 0, 900, NaN); if (!Number.isFinite(k)) continue; const c = num(a.count, 1, 50, 1); f = { id: 'ai:' + name.toLowerCase(), n: name[0].toUpperCase() + name.slice(1), cat: 'rest', u: txt(a.unit, 12).toLowerCase().replace(/[^a-z]/g, '') || 'serving', g: Math.max(1, Math.round(g / c)), c, k, p: num(a.protein_per_100g, 0, 100, 0), cb: num(a.carbs_per_100g, 0, 100, 0), f: num(a.fat_per_100g, 0, 100, 0), q: 0, x: 0, al: '', ai: 1 }; extra.push(f); addOwn(f); }
+    if (items.some(i => i.id === f.id)) continue; sure = Math.min(sure, items.length ? Math.max(sure, 0) : num(a.sure, 0, 1, .5)); items.push({ id: f.id, g: Math.round(g), m: 1, src: null });
+  }
+  const what = txt(j.what, 60), maybe = [...new Set((Array.isArray(j.maybe) ? j.maybe : []).map(same).filter(Boolean).map(f => f.id))].filter(id => !items.some(i => i.id === id)).slice(0, 6);
+  return { items: kind === 'not_food' ? [] : items, extra, scan: { ai: 1, what, kind, top: maybe, conf: items.length ? sure : 0, known: null, notFood: kind === 'not_food' || !items.length, wrapper: kind === 'wrapper', photo: null, also: [], done2: true } };
 }
 
 /* ---------- views ---------- */
@@ -162,9 +205,10 @@ function editor(st) {
     const [lo, hi] = range(st), T = sum(st.items), y = o.scrollTop; const c = scn ? (scn.known ? 3 : scn.conf > TH[1] ? 3 : scn.conf > TH[0] ? 2 : 1) : 0; const touched = st.items.length && st.items.every(i => i.src || i.id === 'rest');
     const alt = scn && !scn.done ? scn.top.filter(id => !st.items.some(i => i.id === id)).slice(0, 6) : [], also = scn ? scn.also.filter(a => !st.items.some(i => i.id === a.id)) : [];
     o.innerHTML = `${st.big || st.ph ? `<div class="shot"><img id="shot" src="${st.big || st.ph}" alt="Your food">${st.spots.map(s => `<i class="spot" style="left:${s.x * 100}%;top:${s.y * 100}%"></i>`).join('')}<button class="ic" id="cx" aria-label="Close">${ic('x')}</button>${st.big ? '<span class="hint">Tap any food in the photo to add it</span>' : ''}</div>` : `<div class="pg" style="padding-bottom:26px"><button class="ic" id="cx" aria-label="Close" style="margin-left:-10px">${ic('x')}</button></div>`}
-    <div class="res"${first ? '' : ' style="animation:none"'}>${st.items.length ? `<div class="big"><b id="bk" data-v="${st.last || 0}">${n0(st.last || 0)}</b><span>kcal, about</span></div><p class="rng">Most likely between ${n0(lo)} and ${n0(hi)}</p>` : `<h2 style="margin:0">${scn?.notFood ? 'I can’t see food here' : 'What did you have?'}</h2><p class="rng">Pick it below, or add it by name.</p>`}
-    ${scn && st.items.length ? `<div class="sure" style="--sc:${touched ? 'var(--table)' : ['', 'var(--f)', 'var(--c)', 'var(--table)'][c]}"><i>${[1, 2, 3].map(i => `<u class="${i <= (touched ? 3 : c) ? 'y' : ''}"></u>`).join('')}</i>${touched ? 'You checked it' : scn.known ? 'You had this before' : ['', 'Just a guess, please check the name', 'Not sure, please check the name', 'Pretty sure'][c]}</div>` : ''}
-    ${st.items.map((it, i) => card(it, i)).join('')}
+    <div class="res"${first ? '' : ' style="animation:none"'}>${st.items.length ? `<div class="big"><b id="bk" data-v="${st.last || 0}">${n0(st.last || 0)}</b><span>kcal, about</span></div><p class="rng">Most likely between ${n0(lo)} and ${n0(hi)}</p>` : `<h2 style="margin:0">${scn?.notFood ? 'That doesn’t look like food' : scn?.unsure ? 'I’m not sure what this is' : 'What did you have?'}</h2><p class="rng">${scn?.what ? `It looks like ${esc(scn.what)}. ` : ''}${scn?.notFood ? 'Nothing was added. If you did eat something, pick it below.' : 'Pick it below, or add it by name.'}</p>`}
+    ${scn && st.items.length ? `<div class="sure" style="--sc:${touched ? 'var(--table)' : ['', 'var(--f)', 'var(--c)', 'var(--table)'][c]}"><i>${[1, 2, 3].map(i => `<u class="${i <= (touched ? 3 : c) ? 'y' : ''}"></u>`).join('')}</i>${touched ? 'You checked it' : scn.known ? 'You had this before' : scn.ai && c === 3 ? 'Read by the big AI' : ['', 'Just a guess, please check the name', 'Not sure, please check the name', 'Pretty sure'][c]}</div>` : ''}
+    ${scn?.wrapper && st.items.length ? `<p class="tip">This looks like ${esc(scn.what || 'an empty wrapper')}. If you didn’t eat what was in it, bin it below.</p>` : ''}${st.items.map((it, i) => card(it, i)).join('')}
+    ${scn && !scn.ai && st.items.some(i => PACK.has(i.id)) ? '<p class="tip">Is there a barcode? A photo of it gives the exact numbers.</p>' : ''}
     ${alt.length ? `<p class="lab">${st.items.length ? `Not ${esc(nm(st.items[0]).toLowerCase())}? Tap the right one` : 'It could be'}</p><div class="chips">${alt.map(id => `<button class="chip" data-alt="${esc(id)}"><img src="${art(BY[id])}" alt="">${esc(BY[id].n)}</button>`).join('')}</div>` : ''}
     ${also.length ? `<p class="lab">Also on the plate? Tap to add</p><div class="chips">${also.map(a => `<button class="chip" data-also="${esc(a.id)}"><img src="${art(BY[a.id])}" alt="">${esc(BY[a.id].n)}</button>`).join('')}</div>` : scn && !scn.done2 ? '<p class="rng" style="margin-top:18px">Looking for other foods…</p>' : ''}
     <button class="btn alt" id="more" style="margin-top:16px;font-size:17px;min-height:52px">Add another food</button>
@@ -213,9 +257,13 @@ async function onPhoto(file) {
   const big = c.toDataURL('image/jpeg', .85), ph = thumb(c); $('#over').innerHTML = `<div class="ov"><div class="shot scan" style="height:62vh;position:relative"><img src="${big}" alt="Your photo"></div><div class="res" style="min-height:40vh"><h2 style="margin:0">Looking at your food</h2><p class="rng" id="sm">Reading the photo on your phone.</p></div></div>`; $('#over .ov').scrollTop = 0; const o = $('#over .ov');
   const code = await barcode(c).catch(() => null); if (code) { await packet(code, cb, ph); return; }
   if (cb) { closeOver(); toast('No barcode found in that photo. Fill the frame with it and try again.'); return; }
+  if (AIKEY && navigator.onLine !== false) {
+    $('#sm').textContent = 'The big AI is reading your photo.'; const local = scannerReady().then(ok => ok ? work('embed', crop(c, sq(c).x, sq(c).y, sq(c).s)) : null).catch(() => null);
+    try { const a = await aiLook(c); if (!o.isConnected) return; for (const f of a.extra) put('own', f).catch(() => { }); const st = { items: a.items, ph, big, canvas: c, t: stamp(), scan: a.scan }; editor(st); local.then(e => { if (e) a.scan.emb = e.e; }); return; } catch (e) { console.warn(e); if (!o.isConnected) return; toast(AIWHY[e.why] || AIWHY.busy); $('#sm').textContent = 'Reading the photo on your phone.'; }
+  }
   if (!await scannerReady()) { o.querySelector('.scan').classList.remove('scan'); editor({ items: [], ph, big, canvas: c, t: stamp() }); toast('The photo scanner isn’t downloaded yet.', 'Get it', getScanner); return; }
   const slow = setTimeout(() => { const s = $('#sm'); if (s) s.textContent = 'Waking the scanner up. The first photo takes longest.'; }, 2500);
-  let st, draw; const run = () => scan(c, r => { clearTimeout(slow); if (!o.isConnected) return; const ids = r.notFood && !r.known ? [] : r.known ? r.known.ids : [r.top[0]]; const items = ids.map((id, i) => { const it = mk(id, r.known ? r.known.gs[i] : 0); it.src = null; if (r.known) it.known = 1; return it; }); st = { items, ph, big, canvas: c, t: stamp(), scan: r }; fit(st); draw = editor(st); });
+  let st, draw; const run = () => scan(c, r => { clearTimeout(slow); if (!o.isConnected) return; const ids = (r.notFood || r.unsure) && !r.known ? [] : r.known ? r.known.ids : [r.top[0]]; const items = ids.map((id, i) => { const it = mk(id, r.known ? r.known.gs[i] : 0); it.src = null; if (r.known) it.known = 1; return it; }); st = { items, ph, big, canvas: c, t: stamp(), scan: r }; fit(st); draw = editor(st); });
   try { let r; try { r = await run(); } catch (e) { if (st) throw e; W?.terminate(); W = null; r = await run(); } r.done2 = true; if (st && $('#over .ov') && $('#shot')) st.refresh(); } catch (e) { clearTimeout(slow); console.warn(e); if (!st) { editor({ items: [], ph, big, canvas: c, t: stamp() }); toast('The scanner ran out of memory. Close other apps, or add it by name.'); } else st.scan.done2 = true; }
 }
 let zx; async function barcode(c) { zx ||= import('./lib/zxing.js').then(m => { m.prepareZXingModule({ overrides: { locateFile: () => new URL('lib/zxing_reader.wasm', document.baseURI).href } }); return m; }); const m = await zx, d = c.getContext('2d').getImageData(0, 0, c.width, c.height); const r = await m.readBarcodes(d, { formats: ['EAN13', 'EAN8', 'UPCA', 'UPCE'], tryHarder: true, maxNumberOfSymbols: 1 }); return r.find(x => x.isValid && /^\d{8,14}$/.test(x.text))?.text || null; }
@@ -237,14 +285,18 @@ async function getScanner() {
 function install() { popup(`<h2>Put it on your Home Screen</h2><p class="src">Do this first, so your log and the scanner are kept in the app itself.</p><ol class="steps"><li><span>Tap <b>Share</b> ${ic('share')} in Safari. If you don’t see it, tap the three dots first.</span></li><li><span>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</span></li><li><span>Open <b>AK’s Plate</b> from your Home Screen.</span></li></ol><button class="btn alt" id="here">Just look around here</button>`).querySelector('#here').onclick = closePop; }
 async function settings() {
   const ready = await scannerReady(), last = await kv('backup'); $('#over').innerHTML = `<div class="ov"><div class="pg"><button class="ic" id="cx" aria-label="Close" style="margin-left:-10px">${ic('x')}</button><h1>Settings</h1>
+  <div class="card"><h3>Big AI</h3><p>${AIKEY ? 'On. A large AI model reads your photos, and the scanner on your phone takes over when there’s no signal.' : 'Off. A large AI model is much better at telling what things are, wrappers and packets too. It’s free, but it needs a key of your own from Groq.'}</p>${AIKEY ? '<button class="btn alt" id="aioff">Turn it off and forget the key</button>' : '<label class="fld"><span>Your Groq key</span><input id="aik" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="gsk_"></label><button class="btn" id="aion">Turn it on</button>'}<p>While it’s on, each food photo goes to Groq to be read. Groq says it doesn’t train on them. The key stays on this phone and isn’t in your backup.</p></div>
   <div class="card"><h3>Photo scanner</h3><p>${ready ? 'Ready. It runs on this phone, so scans are free and photos never leave it.' : 'Not downloaded yet. 117 MB, once.'}</p>${ready ? '' : '<button class="btn" id="gs">Get the scanner</button>'}</div>
   <div class="card"><h3>Back up your log</h3><p>Your log lives only on this phone. Deleting the app from your Home Screen erases it, so save a copy now and then. ${last ? 'Last backup: ' + new Date(last).toLocaleDateString([], { day: 'numeric', month: 'long' }) + '.' : 'No backup yet.'}</p><button class="btn" id="bk1">Save a backup</button><button class="btn alt" id="bk2">Bring back a backup</button></div>
-  <div class="card"><h3>How accurate is it?</h3><p>Every number is an estimate. I checked it on photos of 656 plates that were weighed food by food, none of which the scanner had learned from. They held about 260 kcal on average.</p>
-  <dl class="acc"><dt>Photo only, nothing changed</dt><dd>off by about 80 kcal</dd><dt>You name every food</dt><dd>about 70 kcal</dd><dt>You also weigh it</dt><dd>about 40 kcal</dd><dt>Barcode or packet label</dt><dd>as good as the label</dd></dl>
-  <p>With no changes, about 1 plate in 8 was off by double or more. A usual serving size with no look at the photo missed by about 155 kcal on the same plates.</p><p>Those plates were American canteen food seen from a fixed camera. No weighed Malaysian plates were available, so for nasi lemak and friends the real miss is unknown. On 63 photos of Malaysian dishes the first name was right 6 times in 10, and the right one was among the first five 9 times in 10.</p></div>
+  <div class="card"><h3>How accurate is it?</h3><p>Every number is an estimate. I checked the scanner on your phone on photos of 656 plates that were weighed food by food, none of which the scanner had learned from. They held about 260 kcal on average.</p>
+  <dl class="acc"><dt>Photo only, nothing changed</dt><dd>off by about 85 kcal</dd><dt>You name every food</dt><dd>about 70 kcal</dd><dt>You also weigh it</dt><dd>about 40 kcal</dd><dt>Barcode or packet label</dt><dd>as good as the label</dd></dl>
+  <p>With no changes, about 1 plate in 7 was off by double or more. A usual serving size with no look at the photo missed by about 155 kcal on the same plates.</p><p>Those plates were American canteen food seen from a fixed camera. No weighed Malaysian plates were available, so for nasi lemak and friends the real miss is unknown. On 63 photos of Malaysian dishes the first name was right 6 times in 10, and the right one was among the first five 9 times in 10. On 77 photos of gum, sweets, chocolate, crisps, cans and noodle packets it was right first 67 times.</p><p>The big AI hasn’t been measured this way yet.</p></div>
   <div class="card"><h3>Where the numbers come from</h3><p>Calories per gram come from a food list, not from the AI. The scanner only names the food and judges how much there is. Dishes are worked out from their ingredients with values based on USDA FoodData Central (public domain) through Google’s Nutrition5k dataset (CC BY 4.0), which also taught the scanner about amounts. Packets use Open Food Facts (ODbL); only the barcode number is sent there.</p><p>The scanner is Google’s SigLIP 2 (Apache 2.0), run with ONNX Runtime (MIT). Barcodes are read with ZXing (MIT, Apache 2.0). The lettering is Gabarito (OFL).</p></div>
   <div class="card"><h3>Start over</h3><p>Erases every meal and everything the app has learned from you.</p><button class="btn alt" id="wipe">Erase everything</button></div></div></div>`;
-  $('#over .ov').onclick = async e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'cx') closeOver(); if (b.id === 'gs') getScanner(); if (b.id === 'bk1') backup(); if (b.id === 'bk2') $('#fBak').click(); if (b.id === 'wipe') { const p = popup('<h2>Erase everything?</h2><p class="src">This can’t be undone. Save a backup first if you might want it.</p><button class="btn" id="y" style="margin-top:16px">Erase it all</button><button class="btn alt" id="n" style="margin-top:10px">Keep it</button>'); p.querySelector('#n').onclick = closePop; p.querySelector('#y').onclick = async () => { for (const s of ['meals', 'mem', 'own']) await tx(s, 'readwrite', x => x.clear()); MEALS = []; MEM = []; OWN = []; rebuild(); closePop(); closeOver(); render(); }; } };
+  $('#over .ov').onclick = async e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'cx') closeOver();
+    if (b.id === 'aion') { const k = $('#aik').value.replace(/\s+/g, ''); if (!k) { toast('Paste your key first.'); return; } b.disabled = true; b.textContent = 'Checking'; try { await aiCall('models', null, 12000, k); AIKEY = k; await put('kv', k, 'aikey'); try { const n = await aiPick(); if (n) { AIMODEL = n; await put('kv', n, 'aimodel'); } } catch { } toast('The big AI is on. Take a photo.'); settings(); } catch (err) { b.disabled = false; b.textContent = 'Turn it on'; toast(err.why === 'key' ? 'Groq didn’t accept that key. Copy it again, all of it.' : err.why === 'limit' ? 'Groq says to slow down. Try again in a minute.' : 'I couldn’t reach Groq. Check your signal and try again.'); } }
+    if (b.id === 'aioff') { AIKEY = ''; await del('kv', 'aikey'); toast('The big AI is off and the key is gone from this phone.'); settings(); }
+    if (b.id === 'gs') getScanner(); if (b.id === 'bk1') backup(); if (b.id === 'bk2') $('#fBak').click(); if (b.id === 'wipe') { const p = popup('<h2>Erase everything?</h2><p class="src">This can’t be undone. Save a backup first if you might want it.</p><button class="btn" id="y" style="margin-top:16px">Erase it all</button><button class="btn alt" id="n" style="margin-top:10px">Keep it</button>'); p.querySelector('#n').onclick = closePop; p.querySelector('#y').onclick = async () => { for (const s of ['meals', 'mem', 'own']) await tx(s, 'readwrite', x => x.clear()); await del('kv', 'aikey'); AIKEY = ''; MEALS = []; MEM = []; OWN = []; rebuild(); closePop(); closeOver(); render(); }; } };
 }
 const b64 = e => { const q = new Int8Array(e.length); for (let i = 0; i < e.length; i++) q[i] = clamp(Math.round(e[i] * 600), -127, 127); return btoa(String.fromCharCode(...new Uint8Array(q.buffer))); }, unb = s => { const q = new Int8Array(Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer), e = Float32Array.from(q); let z = 0; for (const v of e) z += v * v; z = Math.sqrt(z) || 1; return e.map(v => v / z); };
 async function backup() {
@@ -262,8 +314,8 @@ for (const id of ['#fCam', '#fLib']) $(id).onchange = e => { const f = e.target.
 $('#fBak').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) restore(f); };
 document.addEventListener('visibilitychange', () => { if (!document.hidden && page === 'home' && !$('#over .ov')) { const t = dayKey(Date.now()); if (t !== lastDay) { lastDay = t; day = t; render(); } } }); let lastDay = dayKey(Date.now());
 (async () => {
-  const [foods] = await Promise.all([fetch('data/foods.json').then(r => r.json()), open().then(d => db = d).catch(() => null)]); readFoods(foods);
-  if (db) { [MEALS, MEM, OWN] = await Promise.all([all('meals'), all('mem'), all('own')]); OWN.forEach(o => BY[o.id] = o); MEM.sort((a, b) => a.t - b.t); } rebuild(); render();
+  const [foods] = await Promise.all([fetch('data/foods.json').then(r => r.json()), open().then(d => db = d).catch(() => null)]); readFoods(foods.f); NONE = foods.n;
+  if (db) { [MEALS, MEM, OWN] = await Promise.all([all('meals'), all('mem'), all('own')]); OWN.forEach(o => BY[o.id] = o); MEM.sort((a, b) => a.t - b.t); } if (db) { AIKEY = await kv('aikey') || ''; AIMODEL = await kv('aimodel') || AIMODEL; } rebuild(); render();
   if (!db) toast('This browser won’t save a log. Turn off Private Browsing.');
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(r => { r.addEventListener('updatefound', () => { const w = r.installing; w?.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) toast('A new version is ready.', 'Reload', () => { w.postMessage('go'); setTimeout(() => location.reload(), 400); }); }); }); }).catch(() => { });
   if (isIOS() && !standalone()) install(); else if (!await scannerReady() && !await kv('later')) { getScanner(); }

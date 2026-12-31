@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AK's Plate</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="A photo calorie log that runs on your own phone.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://world.openfoodfacts.org; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#12804a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AK's Plate">
+<link rel="apple-touch-icon" href="art/icon-180.png">
+<link rel="icon" href="art/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="lib/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main id="view"></main>
+<nav id="bar" aria-label="Main">
+  <button data-go="home" aria-label="Today"><svg><use href="#i-plate"/></svg><span>Today</span></button>
+  <button id="pickLib" aria-label="Choose a photo"><svg><use href="#i-photo"/></svg><span>Photos</span></button>
+  <button id="pickCam" aria-label="Take a photo of your food"><i><svg><use href="#i-cam"/></svg></i></button>
+  <button data-go="add" aria-label="Add by hand"><svg><use href="#i-pen"/></svg><span>By hand</span></button>
+  <button data-go="days" aria-label="Past days"><svg><use href="#i-days"/></svg><span>Days</span></button>
+</nav>
+<div id="over"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="fCam" accept="image/*" capture="environment" hidden>
+<input type="file" id="fLib" accept="image/*" hidden>
+<input type="file" id="fBak" accept=".json,application/json" hidden>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-plate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/></symbol>
+<symbol id="i-photo" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3.5"/><circle cx="8.8" cy="9.6" r="1.6"/><path d="M4 17l4.8-4.3 3.4 3 3-2.6L20 17"/></symbol>
+<symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8.5A2.5 2.5 0 016.500 6h1.300l1.400-2h5.600l1.400 2h1.300A2.500 2.500 0 0120 8.500v8a2.500 2.500 0 01-2.500 2.500h-11A2.500 2.500 0 014 16.500z"/><circle cx="12" cy="12.300" r="3.600"/></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24"><path d="M4.500 19.500l.9-4L15.800 5.100a2 2 0 012.800 0l.3.300a2 2 0 010 2.800L8.500 18.600z"/><path d="M14 7l3 3"/></symbol>
+<symbol id="i-days" viewBox="0 0 24 24"><path d="M5 20V12M12 20V5M19 20v-6"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-l" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="i-r" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+<symbol id="i-find" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6"/><path d="M15 15l5 5"/></symbol>
+<symbol id="i-bin" viewBox="0 0 24 24"><path d="M5 7h14M9.500 7V4.500h5V7M7 7l.8 12.500h8.400L17 7"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3.500M8 7l4-3.800L16 7M8 10.500H6v10h12v-10h-2"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-bar" viewBox="0 0 24 24"><path d="M4 6v12M7.500 6v12M11 6v12M13.500 6v12M17 6v12M20 6v12"/></symbol>
+</defs></svg>
+<script src="app.js" type="module"></script>
+</body>
+</html>

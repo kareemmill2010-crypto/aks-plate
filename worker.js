@@ -1,5 +1,6 @@
 // Runs the food model on the phone. No network calls except loading its own files.
 import * as ort from './lib/ort.wasm.bundle.min.mjs';
+import { read, quarter } from './read.js';
 ort.env.wasm.numThreads = 1;
 ort.env.wasm.proxy = false;
 ort.env.wasm.wasmPaths = { wasm: new URL('./lib/ort-wasm-simd-threaded.wasm', import.meta.url).href };
@@ -51,9 +52,23 @@ function portion(e) { // learned from photos of about 2,600 weighed plates (Nutr
   for (let j = 0; j < h.nh; j++) { let s = h.b1[j]; for (let i = 0; i < h.nin; i++) s += e[i] * h.w1[i * h.nh + j]; a[j] = s > 0 ? s : 0; }
   const o = []; for (let k = 0; k < h.no; k++) { let s = h.b2[k]; for (let j = 0; j < h.nh; j++) s += a[j] * h.w2[j * h.no + k]; o.push(s); } return o;
 }
+// The label reader: two small models, kept apart from the big one so it can be added without a new download of that
+let RD = null, rdl = null;
+async function reader() {
+  if (RD) return RD; if (rdl) return rdl;
+  rdl = (async () => { const c = await caches.open('read-v1'), get = async f => { let r = await c.match('model/read/' + f); if (!r) { r = await fetch('model/read/' + f); if (!r.ok) throw new Error('reader ' + r.status); await c.put('model/read/' + f, r.clone()); } return r; };
+    const chars = await (await get('chars.json')).json(), o = { executionProviders: ['wasm'], graphOptimizationLevel: 'all' }, det = await ort.InferenceSession.create(new Uint8Array(await (await get('det.bin')).arrayBuffer()), o), rec = await ort.InferenceSession.create(new Uint8Array(await (await get('rec.bin')).arrayBuffer()), o); return RD = { chars, det, rec }; })();
+  try { return await rdl; } finally { rdl = null; }
+}
+async function readWords(px, w, h, how) {
+  const R = await reader(), run = async (k, p, dims) => { const s = R[k], t = new ort.Tensor('float32', p, dims), r = await s.run({ [s.inputNames[0]]: t }), o = r[s.outputNames[0]], y = { data: Float32Array.from(o.data), dims: o.dims }; t.dispose?.(); o.dispose?.(); return y; };
+  const a = new Uint8ClampedArray(px); return how === 'turn' ? read(quarter(a, w, h), h, w, run, R.chars) : read(a, w, h, run, R.chars, { side: how === 'fine' ? 1216 : 832 });
+}
 self.onmessage = async ev => {
-  const { id, op, px } = ev.data;
+  const { id, op, px, w, h, how } = ev.data;
   try {
+    if (op === 'read') { postMessage({ id, ok: 1, lines: await readWords(px, w, h, how) }); return; }
+    if (op === 'reader') { await reader(); postMessage({ id, ok: 1 }); return; }
     if (op === 'load') { await load(); postMessage({ id, ok: 1 }); return; }
     const e = await embed(px); await loadText();
     postMessage({ id, ok: 1, e, s: scores(e), g: portion(e) });

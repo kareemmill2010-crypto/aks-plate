@@ -1,0 +1,416 @@
+# words to find (all of them; ~ = whole word only) | name shown | kind | kcal per 100 | usual grams or ml (optional)
+# drinks, sugary version; the zero or diet version is worked out from the words on the label
+coca cola|Coca-Cola|cola|42|320
+cocacola|Coca-Cola|cola|42|320
+coke~|Coke|cola|42|320
+可口可乐|Coca-Cola|cola|42|330
+pepsi|Pepsi|cola|42|320
+百事可乐|Pepsi|cola|42|330
+sprite|Sprite|soda|39|320
+雪碧|Sprite|soda|39|330
+fanta|Fanta|soda|45|320
+芬达|Fanta|soda|45|330
+7up~|7UP|soda|40|320
+seven up|7UP|soda|40|320
+mirinda|Mirinda|soda|47|320
+schweppes|Schweppes|soda|38|320
+mountain dew|Mountain Dew|soda|46|320
+mtn dew~|Mountain Dew|soda|46|320
+dr pepper|Dr Pepper|soda|42|330
+sierra mist|Sierra Mist|soda|41|355
+starry~|Starry|soda|41|355
+canada dry|Canada Dry|soda|38|355
+sunkist|Sunkist|soda|46|320
+crush~ soda|Crush|soda|47|355
+a&w root beer|A&W root beer|soda|46|320
+a&w sarsaparilla|A&W root beer|soda|46|320
+barqs|Barq's|soda|45|355
+kickapoo|Kickapoo|soda|45|320
+sarsi|Sarsi|soda|43|320
+f&n~ orange|F&N Orange|soda|40|320
+f&n~ strawberry|F&N Strawberry|soda|40|320
+f&n~ fun flavours|F&N soft drink|soda|40|320
+seasons~ soya|F&N Seasons soya|soy|44|250
+zevia|Zevia|zero|1|355
+olipop|Olipop|soda|10|355
+poppi~|Poppi|soda|8|355
+sangaria|Sangaria|soda|38|300
+ramune|Ramune|soda|40|200
+irn bru|Irn-Bru|soda|20|330
+san pellegrino|San Pellegrino|sparkle|0|500
+perrier|Perrier|sparkle|0|330
+la croix|LaCroix|sparkle|0|355
+bubly|Bubly|sparkle|0|355
+monster energy|Monster Energy|energy|47|355
+monster ultra|Monster Ultra|energy0|2|355
+energy~ ultra~|Monster Ultra|energy0|2|355
+red bull|Red Bull|energy|45|250
+redbull|Red Bull|energy|45|250
+rockstar~ energy|Rockstar|energy|50|500
+livita|Livita|energy|60|250
+warrior~ energy|Warrior|energy|50|250
+celsius~|Celsius|energy0|3|355
+prime hydration|Prime Hydration|sport|5|500
+prime~ drink|Prime Hydration|sport|5|500
+100plus|100PLUS|sport|27|325
+100 plus|100PLUS|sport|27|325
+revive~|Revive|sport|27|500
+pocari sweat|Pocari Sweat|sport|26|350
+pocarisweat|Pocari Sweat|sport|26|350
+寶礦力|Pocari Sweat|sport|26|350
+宝矿力|Pocari Sweat|sport|26|350
+gatorade|Gatorade|sport|24|500
+powerade|Powerade|sport|18|500
+aquarius~|Aquarius|sport|19|500
+lucozade|Lucozade|sport|28|500
+h2oh|H2Oh!|sport|14|500
+ribena|Ribena|juice|41|330
+yeos chrysanthemum|Yeo's Chrysanthemum Tea|tea|32|250
+yeos winter melon|Yeo's Winter Melon Tea|tea|34|250
+yeos soy|Yeo's soy drink|soy|45|250
+yeos|Yeo's drink|tea|35|250
+wong lo kat|Wong Lo Kat|tea|36|310
+王老吉|Wong Lo Kat|tea|36|310
+加多宝|Jia Duo Bao herbal tea|tea|36|310
+lipton ice tea|Lipton Ice Tea|tea|28|450
+lipton|Lipton tea|tea|20|300
+oishi green tea|Oishi Green Tea|tea|33|380
+pokka green tea|Pokka Green Tea|tea|20|500
+pokka|Pokka drink|tea|25|500
+ito en|Ito En green tea|zero|0|500
+oi ocha|Ito En green tea|zero|0|500
+fuze tea|Fuze Tea|tea|20|500
+arizona~ tea|Arizona Iced Tea|tea|38|500
+nestea|Nestea|tea|20|500
+snapple|Snapple|tea|38|473
+honest tea|Honest Tea|tea|15|500
+tropicana|Tropicana juice|juice|45|350
+minute maid|Minute Maid|juice|42|300
+twister~ tropicana|Tropicana Twister|juice|42|355
+marigold peel fresh|Marigold Peel Fresh|juice|42|250
+sunquick|Sunquick|juice|40|250
+del monte juice|Del Monte juice|juice|45|240
+capri sun|Capri-Sun|juice|34|200
+vita coco|Vita Coco|coconut|19|330
+cocomax|Cocomax|coconut|19|350
+vitasoy|Vitasoy|soy|47|250
+dutch lady chocolate|Dutch Lady chocolate milk|chocmilk|75|200
+dutch lady|Dutch Lady milk|milk|62|200
+farm fresh chocolate|Farm Fresh chocolate milk|chocmilk|78|200
+farm fresh|Farm Fresh milk|milk|64|200
+goodday milk|Goodday milk|milk|65|200
+marigold hl|Marigold HL milk|milk|48|200
+magnolia milk|Magnolia milk|milk|64|200
+milo~ nuggets|Milo Nuggets|choc|440|30
+milo~ cereal|Milo cereal|cereal|390|30
+milo~ bar|Milo bar|choc|440|24
+milo~ energy food|Milo|chocmilk|72|200
+milo~|Milo|chocmilk|72|200
+ovaltine|Ovaltine|chocmilk|75|200
+horlicks|Horlicks|chocmilk|75|200
+vico~|Vico|chocmilk|75|200
+yakult|Yakult|cultured|67|80
+vitagen|Vitagen|cultured|68|125
+nescafe|Nescafé|coffee|50|240
+old town white coffee|OldTown White Coffee|coffee|55|240
+oldtown|OldTown White Coffee|coffee|55|240
+wonda coffee|Wonda Coffee|coffee|48|240
+starbucks frappuccino|Starbucks Frappuccino|coffee|70|281
+starbucks doubleshot|Starbucks Doubleshot|coffee|55|200
+alicafe|Alicafé|coffee|55|200
+heineken|Heineken|beer|42|330
+carlsberg|Carlsberg|beer|42|320
+tiger~ beer|Tiger Beer|beer|42|320
+guinness|Guinness|beer|43|320
+budweiser|Budweiser|beer|42|330
+corona~ extra|Corona|beer|42|355
+# water
+spritzer|Spritzer water|water|0|500
+dasani|Dasani water|water|0|500
+evian|Evian water|water|0|500
+aquafina|Aquafina water|water|0|500
+seamaster|Sea Master water|water|0|500
+cactus~ water|Cactus water|water|0|500
+bleu~ water|Bleu water|water|0|500
+volvic|Volvic water|water|0|500
+fiji~ water|Fiji water|water|0|500
+vittel|Vittel water|water|0|500
+smartwater|Smartwater|water|0|500
+nongfu spring|Nongfu Spring water|water|0|500
+农夫山泉|Nongfu Spring water|water|0|550
+ice mountain|Ice Mountain water|water|0|500
+poland spring|Poland Spring water|water|0|500
+kirkland water|Kirkland water|water|0|500
+# crisps
+twisties|Twisties|puffs|500|60
+mister potato|Mister Potato|crisps|530|40
+mr potato|Mister Potato|crisps|530|40
+pringles|Pringles|crisps|530|40
+lays~|Lay's|crisps|536|50
+ruffles|Ruffles|crisps|540|40
+doritos|Doritos|cornchips|500|40
+cheetos|Cheetos|puffs|560|40
+cheezels|Cheezels|puffs|530|60
+chachos|Chachos|cornchips|500|70
+super ring|Super Ring|puffs|530|60
+jacker~|Jacker|crisps|520|60
+chipsmore|Chipsmore|cookies|490|40
+kettle chips|Kettle Chips|crisps|510|40
+tyrrells|Tyrrells crisps|crisps|510|40
+walkers crisps|Walkers crisps|crisps|520|32
+calbee|Calbee snack|crisps|530|50
+jagabee|Jagabee|crisps|530|40
+bika~|Bika|puffs|500|60
+rota prawn|Prawn crackers|puffs|500|60
+miaow miaow|Miaow Miaow|puffs|500|50
+oriental super|Oriental snack|puffs|500|60
+tao kae noi|Tao Kae Noi seaweed|seaweed|500|15
+utz|Utz chips|crisps|530|28
+burts|Burts crisps|crisps|500|40
+takis~|Takis|cornchips|500|40
+fritos|Fritos|cornchips|560|40
+sun chips|SunChips|cornchips|490|30
+popchips|Popchips|crisps|430|23
+skinny pop|SkinnyPop popcorn|popcorn|530|28
+cheez it|Cheez-It|crackers|500|30
+cheez~|Cheez-It|crackers|500|30
+goldfish crackers|Goldfish crackers|crackers|465|30
+snyders|Snyder's pretzels|pretzels|385|30
+pretzels~ mini|Pretzels|pretzels|385|30
+# chocolate, sweets, gum
+snickers|Snickers|snickers|491|50
+kitkat|KitKat|kitkat|515|42
+kit kat|KitKat|kitkat|515|42
+twix~|Twix|twix|500|50
+mars~ bar|Mars|choc|450|51
+milky way|Milky Way|choc|450|40
+bounty~ coconut|Bounty|choc|487|57
+m&ms|M&M's|mms|492|45
+m&m~|M&M's|mms|492|45
+mm~ chocolate|M&M's|mms|492|45
+mm~ peanut|M&M's|mms|492|45
+maltesers|Maltesers|choc|500|37
+cadbury|Cadbury chocolate|choc|530|40
+dairy milk|Cadbury Dairy Milk|choc|534|40
+hersheys|Hershey's|choc|520|43
+kisses~ hershey|Hershey's Kisses|choc|520|28
+toblerone|Toblerone|choc|530|35
+ferrero|Ferrero Rocher|choc|600|38
+rocher~|Ferrero Rocher|choc|600|38
+kinder bueno|Kinder Bueno|choc|572|43
+kinder joy|Kinder Joy|choc|550|20
+kinder|Kinder chocolate|choc|560|25
+nutella|Nutella|spread|539|18
+cloud 9~|Cloud 9|choc|470|28
+cloud9|Cloud 9|choc|470|28
+beryls|Beryl's chocolate|choc|540|30
+van houten|Van Houten chocolate|choc|530|30
+reeses|Reese's|choc|515|42
+oreo~|Oreo|sandwich|475|29
+skittles|Skittles|sweets|400|45
+mentos~ gum|Mentos gum|gum|200|2
+mentos|Mentos|sweets|390|11
+haribo|Haribo|gummies|345|30
+fruittella|Fruittella|sweets|400|20
+sugus|Sugus|sweets|400|20
+ricola|Ricola|sweets|250|8
+fishermans friend|Fisherman's Friend|mints|250|2
+tic tac|Tic Tac|mints|390|2
+wrigleys|Wrigley's gum|gum|300|3
+doublemint|Doublemint gum|gum|300|3
+extra~ gum|Extra gum|gum|170|3
+orbit~ gum|Orbit gum|gum|170|3
+lotte xylitol|Lotte Xylitol gum|gum|200|3
+xylitol~ gum|Xylitol gum|gum|200|3
+trident~|Trident gum|gum|170|2
+chupa chups|Chupa Chups|lolly|385|12
+marshmallows~|Marshmallows|marsh|318|21
+# biscuits, cereal, bars
+julies~|Julie's biscuits|biscuits|500|25
+munchys|Munchy's biscuits|biscuits|490|25
+lexus~ munchys|Munchy's Lexus|biscuits|510|19
+hup seng|Hup Seng crackers|crackers|450|24
+jacobs~|Jacob's crackers|crackers|450|24
+tiger~ biscuit|Tiger biscuits|biscuits|470|27
+ritz~|Ritz crackers|crackers|500|26
+digestive~|Digestive biscuits|biscuits|480|30
+mcvities|McVitie's biscuits|biscuits|490|30
+famous amos|Famous Amos|cookies|500|30
+chips ahoy|Chips Ahoy!|cookies|490|33
+fudge stripes|Fudge Stripes|cookies|500|28
+pocky|Pocky|choc|490|40
+hello panda|Hello Panda|biscuits|520|30
+apollo~ cake|Apollo layer cake|cookies|420|18
+animal crackers|Animal crackers|biscuits|440|30
+loacker|Loacker wafers|biscuits|515|25
+corn flakes|Corn flakes|cereal|378|30
+cornflakes|Corn flakes|cereal|378|30
+koko krunch|Koko Krunch|cereal|385|30
+honey stars|Honey Stars|cereal|385|30
+cheerios|Cheerios|cereal|375|30
+weetabix|Weetabix|cereal|362|38
+nature valley|Nature Valley bar|granola|460|42
+quest~ protein|Quest bar|protein|330|60
+clif~ bar|Clif Bar|granola|370|68
+barebells|Barebells bar|protein|365|55
+# noodles and other packets
+maggi hot cup|Maggi Hot Cup|cupnoodles|440|60
+maggi~ kari|Maggi curry noodles|noodles|445|79
+maggi curry|Maggi curry noodles|noodles|445|79
+maggi noodles|Maggi noodles|noodles|445|79
+maggi mi|Maggi noodles|noodles|445|79
+maggi~ sos|Maggi sauce|ketchup|110|17
+maggi|Maggi noodles|noodles|445|79
+mamee monster|Mamee Monster|noodles|490|25
+mamee chef|Mamee Chef noodles|noodles|440|80
+mamee|Mamee noodles|noodles|450|80
+indomie|Indomie Mi Goreng|noodles|460|80
+mi sedaap|Mi Sedaap|noodles|450|90
+sedaap|Mi Sedaap|noodles|450|90
+cup noodles|Cup Noodles|cupnoodles|450|64
+cup noodle|Cup Noodles|cupnoodles|450|64
+nissin|Nissin noodles|noodles|450|85
+samyang|Samyang noodles|noodles|400|140
+buldak|Buldak noodles|noodles|400|140
+shin ramyun|Shin Ramyun|noodles|430|120
+nongshim|Nongshim noodles|noodles|430|120
+ibumie|Ibumie noodles|noodles|440|80
+vits~ noodles|Vit's noodles|noodles|430|78
+chobani|Chobani yogurt|yogurt|75|150
+marigold yogurt|Marigold yogurt|yogurt|95|135
+nestle yogurt|Nestlé yogurt|yogurt|95|125
+greek yogurt|Greek yogurt|yogurt|75|150
+magnum~ ice|Magnum|icebar|330|75
+cornetto|Cornetto|icebar|290|75
+walls~ ice cream|Wall's ice cream|icebar|220|60
+paddle pop|Paddle Pop|icebar|140|65
+gardenia|Gardenia bread|bread|255|60
+massimo|Massimo bread|bread|255|60
+kimball|Kimball sauce|ketchup|110|17
+kikkoman|Kikkoman soy sauce|soysauce|60|16
+kewpie|Kewpie mayonnaise|mayo|690|14
+philadelphia~ cream|Philadelphia cream cheese|creamcheese|230|30
+# words that name the thing when no brand is known; first match wins
+@可乐|Cola|cola|42
+@energy drink|Energy drink|energy|45
+@minuman tenaga|Energy drink|energy|45
+@root beer|Root beer|soda|45
+@ginger ale|Ginger ale|soda|36
+@tonic water|Tonic water|soda|34
+@soda water|Soda water|sparkle|0
+@sparkling water|Sparkling water|sparkle|0
+@isotonic|Isotonic drink|sport|26
+@isotonik|Isotonic drink|sport|26
+@hydration drink|Sports drink|sport|20
+@sports drink|Sports drink|sport|26
+@運動飲料|Sports drink|sport|26
+@electrolyte|Sports drink|sport|20
+@drinking water|Bottled water|water|0
+@mineral water|Mineral water|water|0
+@purified water|Bottled water|water|0
+@spring water|Spring water|water|0
+@pure water|Bottled water|water|0
+@distilled water|Bottled water|water|0
+@reverse osmosis|Bottled water|water|0
+@air minuman|Bottled water|water|0
+@air mineral|Mineral water|water|0
+@eau minerale|Mineral water|water|0
+@矿泉水|Mineral water|water|0
+@纯净水|Bottled water|water|0
+@soya bean|Soy milk|soy|45
+@soya milk|Soy milk|soy|45
+@soy milk|Soy milk|soy|45
+@susu soya|Soy milk|soy|45
+@豆奶|Soy milk|soy|45
+@coconut water|Coconut water|coconut|19
+@air kelapa|Coconut water|coconut|19
+@chocolate milk|Chocolate milk|chocmilk|75
+@susu coklat|Chocolate milk|chocmilk|75
+@fresh milk|Milk|milk|64
+@uht milk|Milk|milk|64
+@susu segar|Milk|milk|64
+@low fat milk|Low fat milk|milk|46
+@green tea|Green tea drink|tea|25
+@milk tea|Milk tea|tea|48
+@iced tea|Iced tea|tea|30
+@ice tea|Iced tea|tea|30
+@lemon tea|Lemon tea|tea|32
+@teh hijau|Green tea drink|tea|25
+@chrysanthemum|Chrysanthemum tea|tea|32
+@绿茶|Green tea drink|tea|25
+@lemonade|Lemonade|juice|45
+@limeade|Limeade|juice|45
+@orange juice|Orange juice|juice|45
+@apple juice|Apple juice|juice|46
+@jus oren|Orange juice|juice|45
+@juice drink|Juice drink|juice|45
+@white coffee|White coffee|coffee|55
+@cold brew|Cold brew coffee|coffee|15
+@iced coffee|Iced coffee|coffee|50
+@latte~|Latte|coffee|50
+@能量|Energy drink|energy|45
+@汽水|Soft drink|soda|42
+@cola~|Cola|cola|42
+@lemon lime|Lemon-lime soft drink|soda|40
+@soda~|Soft drink|soda|44
+@soft drink|Soft drink|soda|44
+@carbonated|Soft drink|soda|42
+@minuman berkarbonat|Soft drink|soda|42
+@cane sugar|Soft drink|soda|44
+@potato chips|Potato chips|crisps|530
+@potato crisps|Potato crisps|crisps|530
+@crisps~|Crisps|crisps|525
+@kerepek ubi|Potato chips|crisps|530
+@corn chips|Corn chips|cornchips|520
+@tortilla chips|Tortilla chips|cornchips|490
+@cheese puffs|Cheese puffs|puffs|550
+@prawn crackers|Prawn crackers|puffs|500
+@popcorn~|Popcorn|popcorn|500
+@pretzel|Pretzels|pretzels|385
+@seaweed|Seaweed snack|seaweed|480
+@instant noodle|Instant noodles|noodles|445
+@dry noodles|Instant noodles|noodles|450
+@mi segera|Instant noodles|noodles|445
+@mi goreng|Instant fried noodles|noodles|460
+@ramen~|Instant ramen|noodles|440
+@ramyun~|Instant ramen|noodles|430
+@方便面|Instant noodles|noodles|450
+@cup noodles|Cup noodles|cupnoodles|450
+@protein bar|Protein bar|protein|370
+@granola bar|Granola bar|granola|450
+@cereal bar|Cereal bar|granola|410
+@animal crackers|Animal crackers|biscuits|440
+@snack crackers|Crackers|crackers|480
+@cream crackers|Cream crackers|crackers|450
+@crackers~|Crackers|crackers|480
+@cookies~|Cookies|cookies|490
+@biscuits~|Biscuits|biscuits|480
+@biskut|Biscuits|biscuits|480
+@wafer|Wafer|biscuits|510
+@chewing gum|Chewing gum|gum|300
+@bubble gum|Bubble gum|gum|320
+@gula getah|Chewing gum|gum|300
+@gummies~|Gummies|gummies|345
+@gummy~|Gummies|gummies|345
+@dark chocolate|Dark chocolate|darkchoc|575
+@milk chocolate|Milk chocolate|choc|535
+@chocolate~|Chocolate|choc|530
+@coklat~|Chocolate|choc|530
+@candy~|Candy|sweets|390
+@candies~|Candy|sweets|390
+@yogurt|Yogurt|yogurt|85
+@yoghurt|Yogurt|yogurt|85
+@corn flakes|Corn flakes|cereal|378
+@granola~|Granola|cereal|450
+@muesli|Muesli|cereal|370
+@ice cream|Ice cream|icebar|220
+@aiskrim|Ice cream|icebar|220
+@beef jerky|Beef jerky|jerky|350
+@peanut butter|Peanut butter|peanutbutter|600
+@tomato ketchup|Ketchup|ketchup|110
+@sos tomato|Ketchup|ketchup|110
+@sos cili|Chilli sauce|chillisauce|110
+@chilli sauce|Chilli sauce|chillisauce|110
+@soy sauce|Soy sauce|soysauce|60
+@kicap|Soy sauce|soysauce|80
+@mayonnaise|Mayonnaise|mayo|690
